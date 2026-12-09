@@ -7,34 +7,49 @@
 """
 
 from datetime import UTC, datetime
+from threading import Lock
 
-from app.models import Item, ItemCreate
+from app.models import Item, ItemCreate, ItemUpdate
 
 
 class ItemStorage:
     def __init__(self) -> None:
         self._items: dict[int, Item] = {}
         self._next_id = 1
+        self._lock = Lock()
 
     def add(self, payload: ItemCreate) -> Item:
-        item = Item(
-            id=self._next_id,
-            created_at=datetime.now(UTC),
-            **payload.model_dump(),
-        )
-        self._items[item.id] = item
-        self._next_id += 1
-        return item
+        with self._lock:
+            item = Item(
+                id=self._next_id,
+                created_at=datetime.now(UTC),
+                **payload.model_dump(),
+            )
+            self._items[item.id] = item
+            self._next_id += 1
+            return item
 
     def list_all(self) -> list[Item]:
-        return list(self._items.values())
+        with self._lock:
+            return list(self._items.values())
 
     def get(self, item_id: int) -> Item | None:
-        return self._items.get(item_id)
+        with self._lock:
+            return self._items.get(item_id)
+
+    def update(self, item_id: int, changes: ItemUpdate) -> Item | None:
+        with self._lock:
+            item = self._items.get(item_id)
+            if item is None:
+                return None
+            updated = item.model_copy(update=dict(changes))
+            self._items[item_id] = updated
+            return updated
 
     def clear(self) -> None:
-        self._items.clear()
-        self._next_id = 1
+        with self._lock:
+            self._items.clear()
+            self._next_id = 1
 
 
 storage = ItemStorage()
