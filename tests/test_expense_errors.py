@@ -10,7 +10,7 @@ def test_get_unknown_expense_returns_not_found():
     storage.clear()
     response = client.get("/items/42")
 
-    assert response.status_code == 200
+    assert response.status_code == 404
     assert response.json()["detail"] == "Запис не знайдено"
 
 
