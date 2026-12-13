@@ -19,9 +19,7 @@ def health() -> dict[str, str]:
 
 
 @app.get("/items", response_model=list[Item])
-def list_items(
-    status: ItemStatus | None = None, sort: str = "created_at"
-) -> list[Item]:
+def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> list[Item]:
     if sort not in ("created_at", "-created_at"):
         raise HTTPException(status_code=422, detail="Сортувати можна лише за created_at")
 
