@@ -1,19 +1,19 @@
 """Розрахунок вартості замовлення зі знижками та доставкою."""
 
 BULK_QUANTITY = 10
-BULK_DISCOUNT = 0.05
+BULK_DISCOUNT_RATE = 0.05
 LOWER_DISCOUNT_THRESHOLD = 500
 UPPER_DISCOUNT_THRESHOLD = 1000
-# Для кожного типу клієнта вказано ставки понад нижній і верхній пороги.
+# Перевіряємо пороги від вищого до нижчого й беремо першу відповідну ставку.
 CUSTOMER_DISCOUNTS = {
-    "regular": (0.05, 0.10),
-    "vip": (0.10, 0.15),
-    "staff": (0.15, 0.20),
+    "regular": ((UPPER_DISCOUNT_THRESHOLD, 0.10), (LOWER_DISCOUNT_THRESHOLD, 0.05)),
+    "vip": ((UPPER_DISCOUNT_THRESHOLD, 0.15), (LOWER_DISCOUNT_THRESHOLD, 0.10)),
+    "staff": ((UPPER_DISCOUNT_THRESHOLD, 0.20), (LOWER_DISCOUNT_THRESHOLD, 0.15)),
 }
 
-WELCOME_DISCOUNT = 0.05
+WELCOME_DISCOUNT_RATE = 0.05
 SPRING_THRESHOLD = 300
-SPRING_DISCOUNT = 50
+SPRING_DISCOUNT_AMOUNT = 50
 DELIVERY_THRESHOLD = 800
 NATIONAL_DELIVERY = 60
 INTERNATIONAL_DELIVERY = 150
@@ -28,34 +28,33 @@ def _items_total(items):
             continue
         line = item["price"] * quantity
         if quantity >= BULK_QUANTITY:
-            line -= line * BULK_DISCOUNT
+            line -= line * BULK_DISCOUNT_RATE
         total += line
     return total
 
 
 def _apply_customer_discount(total, customer_type):
-    if not isinstance(customer_type, str):
+    try:
+        tiers = CUSTOMER_DISCOUNTS.get(customer_type, ())
+    except TypeError:
+        # Нехешовані значення, як і решта невідомих типів клієнта, не дають знижки.
         return total
-    rates = CUSTOMER_DISCOUNTS.get(customer_type)
-    if rates is None:
-        return total
-    lower_rate, upper_rate = rates
-    if total > UPPER_DISCOUNT_THRESHOLD:
-        return total - total * upper_rate
-    if total > LOWER_DISCOUNT_THRESHOLD:
-        return total - total * lower_rate
+    for threshold, rate in tiers:
+        if total > threshold:
+            return total - total * rate
     return total
 
 
 def _apply_promo(total, promo_code):
     if promo_code == "WELCOME":
-        return total - total * WELCOME_DISCOUNT
+        return total - total * WELCOME_DISCOUNT_RATE
     if promo_code == "SPRING" and total > SPRING_THRESHOLD:
-        return total - SPRING_DISCOUNT
+        return total - SPRING_DISCOUNT_AMOUNT
     return total
 
 
 def _delivery_cost(total, region):
+    """Для international та всіх невідомих регіонів діє міжнародний тариф."""
     if region == "local":
         return 0
     if region == "national":
