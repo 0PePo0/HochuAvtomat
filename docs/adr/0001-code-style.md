@@ -2,7 +2,11 @@
 
 ## Статус
 
-Прийнято. https://github.com/0PePo0/HochuAvtomat/pull/16
+Прийнято 13 грудня 2026 року.
+
+Налаштування впроваджено в https://github.com/0PePo0/HochuAvtomat/pull/16
+
+Рішення задокументовано в https://github.com/0PePo0/HochuAvtomat/pull/18
 
 ## Контекст
 
@@ -20,6 +24,8 @@
 
 Перевірка через Makefile показує розбіжності й залишає файли на місці.
 Якщо локальний хук переформатував файл, потрібно переглянути зміни, додати їх
-до індексу й повторити коміт. У кожному клоні потрібно виконати
-`pre-commit install`. Під час оновлення Ruff слід узгодити версії в
+до індексу й повторити коміт. Після встановлення залежностей розробника в кожному
+клоні активуємо хуки через `.venv/bin/pre-commit install` (Linux, Codespaces)
+або `.\.venv\Scripts\pre-commit.exe install` (PowerShell).
+Під час оновлення Ruff слід узгодити версії в
 `pyproject.toml` і `.pre-commit-config.yaml`.
