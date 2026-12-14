@@ -1,21 +1,29 @@
-name: Перевірка початкового Dockerfile
+name: Перевірка образу трекера
 on:
   push:
     branches: [chore/release-image]
 permissions:
   contents: read
 jobs:
-  baseline:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Перевірити причину відмови збірки
+      - name: Збірка, права та вміст образу
         run: |
-          if make build > "$RUNNER_TEMP/build.log" 2>&1; then
-            exit 1
-          fi
-          cat "$RUNNER_TEMP/build.log"
-          grep -F 'Заготовка Dockerfile не добудована' "$RUNNER_TEMP/build.log"
-          grep -F 'exit code: 1' "$RUNNER_TEMP/build.log"
+          make build
+          docker run --rm starter-service:dev id
+          docker run --rm starter-service:dev ls -a /app
+          docker run --rm starter-service:dev sh -c 'test "$(id -u)" = 1000 && test ! -e /app/.env'
+      - name: Запуск і перевірка API
+        run: |
+          docker run --rm -d --name expenses -p 8000:8000 starter-service:dev
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 localhost:8000/health | jq -e '.status=="ok" and .version=="0.1.0"'
+          docker stop expenses
+      - name: Перевірка кешу на тимчасовій зміні коду
+        run: |
+          echo '# cache probe' >> src/app/main.py
+          BUILDKIT_PROGRESS=plain make build 2>&1 | tee "$RUNNER_TEMP/cache.log"
+          grep -A1 'RUN pip install' "$RUNNER_TEMP/cache.log" | grep CACHED

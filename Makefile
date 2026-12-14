@@ -14,7 +14,7 @@ help:
 	@echo "make lint     перевірити код лінтером"
 	@echo "make test     прогнати тести"
 	@echo "make run      підняти сервіс локально"
-	@echo "make build    зібрати образ (працює після ЛР6)"
+	@echo "make build    зібрати образ трекера"
 	@echo "make clean    прибрати .venv і кеші"
 
 $(VENV)/bin/python:
