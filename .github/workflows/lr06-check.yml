@@ -1,4 +1,4 @@
-name: Повна перевірка ЛР6 на main
+name: Повна перевірка ЛР7 на main
 on:
   push:
     branches: [chore/verify-release]
@@ -26,7 +26,7 @@ jobs:
           git tag -n
           git merge-base --is-ancestor v0.1.0 main
           git merge-base --is-ancestor v0.1.1 main
-      - name: Перевірити ЛР1–ЛР6 із запуском сервісу та образу
+      - name: Перевірити ЛР1–ЛР7 із запуском сервісу та образу
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/check.py --lr 6 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
+        run: python tools/check.py --lr 7 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
