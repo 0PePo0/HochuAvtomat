@@ -1,47 +1,32 @@
-name: Перевірка відкату трекера
+name: Повна перевірка ЛР6 на main
 on:
   push:
     branches: [chore/verify-release]
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
+  actions: read
 jobs:
-  rollback:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
-      - name: Підготувати перевірену версію для відкату
-        run: docker pull ghcr.io/0pepo0/hochuavtomat:v0.1.0
-      - name: Запуск без APP_ENV, відкат, перевірка з APP_ENV
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Звірити main та обидва теги
         run: |
-          probe() {
-            for i in {1..60}; do
-              if body=$(curl -fs http://127.0.0.1:8000/health); then
-                echo "$body"
-                jq -e --arg version "$1" '.status == "ok" and .version == $version' <<<"$body" >/dev/null
-                return
-              fi
-              sleep 0.25
-            done
-            return 1
-          }
-          stop_version() {
-            docker stop "$(docker ps -q --filter ancestor=ghcr.io/0pepo0/hochuavtomat:$1)"
-          }
-          start=$(date +%s%3N)
-          echo "BEGIN_MS=$start"
-          if timeout 60 docker run --rm -p 8000:8000 ghcr.io/0pepo0/hochuavtomat:v0.1.1 >failure.log 2>&1; then
-            exit 1
-          else
-            echo "EXIT_CODE=$?"
-          fi
-          cat failure.log
-          grep -q 'RuntimeError: .*APP_ENV' failure.log
-          echo "DETECTED_MS=$(date +%s%3N)"
-          docker run --rm -p 8000:8000 ghcr.io/0pepo0/hochuavtomat:v0.1.0 &
-          probe 0.1.0
-          echo "RECOVERED_MS=$(date +%s%3N)"
-          stop_version v0.1.0
-          docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/0pepo0/hochuavtomat:v0.1.1 &
-          probe 0.1.1
-          echo "CONFIG_OK=$(date +%s%3N)"
-          stop_version v0.1.1
+          git log -1 --oneline
+          git tag -n
+          git merge-base --is-ancestor v0.1.0 main
+          git merge-base --is-ancestor v0.1.1 main
+      - name: Перевірити ЛР1–ЛР6 із запуском сервісу та образу
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/check.py --lr 6 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
