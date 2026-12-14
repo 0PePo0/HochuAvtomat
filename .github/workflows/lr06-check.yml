@@ -1,17 +1,47 @@
-name: Перевірка опублікованого трекера
+name: Перевірка відкату трекера
 on:
   push:
     branches: [chore/verify-release]
 permissions:
   contents: read
 jobs:
-  check:
+  rollback:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Запуск з реєстру без входу
+      - name: Підготувати перевірену версію для відкату
+        run: docker pull ghcr.io/0pepo0/hochuavtomat:v0.1.0
+      - name: Запуск без APP_ENV, відкат, перевірка з APP_ENV
         run: |
+          probe() {
+            for i in {1..60}; do
+              if body=$(curl -fs http://127.0.0.1:8000/health); then
+                echo "$body"
+                jq -e --arg version "$1" '.status == "ok" and .version == $version' <<<"$body" >/dev/null
+                return
+              fi
+              sleep 0.25
+            done
+            return 1
+          }
+          stop_version() {
+            docker stop "$(docker ps -q --filter ancestor=ghcr.io/0pepo0/hochuavtomat:$1)"
+          }
+          start=$(date +%s%3N)
+          echo "BEGIN_MS=$start"
+          if timeout 60 docker run --rm -p 8000:8000 ghcr.io/0pepo0/hochuavtomat:v0.1.1 >failure.log 2>&1; then
+            exit 1
+          else
+            echo "EXIT_CODE=$?"
+          fi
+          cat failure.log
+          grep -q 'RuntimeError: .*APP_ENV' failure.log
+          echo "DETECTED_MS=$(date +%s%3N)"
           docker run --rm -p 8000:8000 ghcr.io/0pepo0/hochuavtomat:v0.1.0 &
-          curl -fsS --retry 25 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health | tee health.json
-          jq -e '.status=="ok" and .version=="0.1.0"' health.json
-          docker stop "$(docker ps -q --filter ancestor=ghcr.io/0pepo0/hochuavtomat:v0.1.0)"
+          probe 0.1.0
+          echo "RECOVERED_MS=$(date +%s%3N)"
+          stop_version v0.1.0
+          docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/0pepo0/hochuavtomat:v0.1.1 &
+          probe 0.1.1
+          echo "CONFIG_OK=$(date +%s%3N)"
+          stop_version v0.1.1
