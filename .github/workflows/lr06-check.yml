@@ -1,0 +1,17 @@
+name: Перевірка опублікованого трекера
+on:
+  push:
+    branches: [chore/verify-release]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Запуск з реєстру без входу
+        run: |
+          docker run --rm -p 8000:8000 ghcr.io/0pepo0/hochuavtomat:v0.1.0 &
+          curl -fsS --retry 25 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health | tee health.json
+          jq -e '.status=="ok" and .version=="0.1.0"' health.json
+          docker stop "$(docker ps -q --filter ancestor=ghcr.io/0pepo0/hochuavtomat:v0.1.0)"
