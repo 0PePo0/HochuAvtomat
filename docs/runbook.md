@@ -18,7 +18,39 @@ curl -fsS http://127.0.0.1:8000/health
 
 Очікуйте HTTP 200 і `{"status":"ok","version":"0.1.1"}`.
 
+### Поточна версія з main
+
+Для локальної діагностики в Linux із кореня репозиторію запустіть окремий процес на вільному порту. Виберіть нову назву файла, якщо попередній лог потрібен.
+
+```bash
+APP_ENV=local make run > service2.log 2>&1
+```
+
+У другому терміналі Linux виконайте
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000
+curl -fsS http://127.0.0.1:8000/metrics
+```
+
+У PowerShell запустіть сервіс з коду за [README](https://github.com/0PePo0/HochuAvtomat#запуск). Для запису журналу додайте `*> service2.log` до команди запуску. В іншому терміналі PowerShell із кореня проєкту виконайте
+
+```powershell
+.\.venv\Scripts\python.exe tools\healthcheck.py http://127.0.0.1:8000
+Invoke-RestMethod http://127.0.0.1:8000/metrics
+```
+
+Очікуйте `/health HTTP 200` і код виходу 0. За відсутності відповіді або іншого статусу скрипт поверне 1. У метриках перевірте `errors_total`, `status_codes` та `duration_ms_p95`. [Цілі та бюджет помилок](slo.md) стосуються версії з коду. Образи 0.1.0 і 0.1.1 не містять цих метрик.
+
 ## Де логи
+
+Застосунок із `main` пише JSON у стандартний вивід (stdout). За командою вище він потрапляє у `service2.log`. Скопіюйте `X-Request-ID` з відповіді клієнта і знайдіть той самий `request_id` у файлі.
+
+```bash
+grep '"level": "error"' service2.log | tail -10
+```
+
+За відсутності 5xx вивід порожній. Для контейнера 0.1.1 виконайте
 
 ```bash
 docker logs --tail 50 expenses-011
