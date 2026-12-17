@@ -1,0 +1,11 @@
+title: Трекер спільних витрат
+lang: uk
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
