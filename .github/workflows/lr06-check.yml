@@ -1,4 +1,4 @@
-name: Повна перевірка ЛР7 на main
+name: Повна перевірка ЛР8 на main
 on:
   push:
     branches: [chore/verify-release]
@@ -26,7 +26,41 @@ jobs:
           git tag -n
           git merge-base --is-ancestor v0.1.0 main
           git merge-base --is-ancestor v0.1.1 main
-      - name: Перевірити ЛР1–ЛР7 із запуском сервісу та образу
+      - name: Перевірити образи за README та інструкцією відновлення
+        run: |
+          set -euo pipefail
+          check_version() {
+            curl -fsS --retry 8 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health > "$RUNNER_TEMP/health.json"
+            cat "$RUNNER_TEMP/health.json"
+            python -c 'import json,sys; assert json.load(open(sys.argv[1])) == {"status":"ok","version":sys.argv[2]}' "$RUNNER_TEMP/health.json" "$1"
+          }
+          docker run -d --name expenses-011 -p 127.0.0.1:8000:8000 -e APP_ENV=production ghcr.io/0pepo0/hochuavtomat:v0.1.1
+          check_version 0.1.1
+          docker logs --tail 50 expenses-011
+          docker stop expenses-011
+          docker pull ghcr.io/0pepo0/hochuavtomat:v0.1.0
+          docker run --rm -p 8000:8000 ghcr.io/0pepo0/hochuavtomat:v0.1.0 &
+          container_pid=$!
+          check_version 0.1.0
+          docker stop "$(docker ps -q --filter ancestor=ghcr.io/0pepo0/hochuavtomat:v0.1.0)"
+          wait "$container_pid"
+      - name: Запустити main з чистої копії за README
+        run: |
+          set -euo pipefail
+          git clone https://github.com/0PePo0/HochuAvtomat.git "$RUNNER_TEMP/HochuAvtomat"
+          cd "$RUNNER_TEMP/HochuAvtomat"
+          export APP_ENV=local
+          setsid make run > "$RUNNER_TEMP/startup.log" 2>&1 &
+          server=$!
+          trap 'kill -TERM -- -"$server" || true' EXIT
+          curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health > "$RUNNER_TEMP/status.json" 2>"$RUNNER_TEMP/curl.log" || { tail -30 "$RUNNER_TEMP/startup.log"; exit 1; }
+          grep -F '{"status":"ok","version":"0.1.1"}' "$RUNNER_TEMP/status.json"
+          curl -fsS http://127.0.0.1:8000/docs > /dev/null
+          curl -fsS -H 'Content-Type: application/json' -d '{"title":"Продукти на вечерю","description":"360 грн на трьох","status":"done"}' http://127.0.0.1:8000/items
+          curl -fsS 'http://127.0.0.1:8000/items?status=done&sort=-created_at' | grep -F 'Продукти на вечерю'
+          make test
+          make lint
+      - name: Перевірити ЛР1–ЛР8 із запуском сервісу та образу
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/check.py --lr 7 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
+        run: python tools/check.py --lr 8 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
