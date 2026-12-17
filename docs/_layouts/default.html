@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | default: site.title | escape }} · Документація</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #142c31; font: 1.05rem/1.65 system-ui, sans-serif; }
+    nav, main, footer { max-width: 56rem; padding: 0 1.25rem; margin: auto; }
+    header { background: #10373a; }
+    nav { display: flex; align-items: center; gap: .65rem 1.5rem; flex-wrap: wrap; padding-block: 1rem; }
+    nav a { color: white; font-size: .96rem; text-decoration: none; }
+    nav a:first-child { font-weight: 750; margin-right: auto; color: #9cf1cc; }
+    main { padding-block: 1rem 3rem; overflow-wrap: anywhere; }
+    h1, h2, h3 { line-height: 1.22; letter-spacing: -.025em; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); }
+    h2 { margin-top: 2rem; font-size: 1.45rem; }
+    a { color: #006859; text-underline-offset: .18em; }
+    a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+    code { font-size: .9em; background: #e9f4f1; padding: .12rem .28rem; border-radius: .2rem; }
+    pre { padding: 1rem; overflow-x: auto; background: #102c32; color: #ecfff8; border-radius: .5rem; }
+    pre code, pre span { color: inherit; background: transparent; padding: 0; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .96rem; }
+    th, td { border-bottom: 1px solid #cbdedc; padding: .75rem; vertical-align: top; }
+    th { background: #e9f4f1; }
+    summary { cursor: pointer; }
+    footer { padding-block: 1rem 2rem; border-top: 1px solid #cbdedc; font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Документація">
+      <a href="{{ '/' | relative_url }}">Спільні витрати</a>
+      <a href="{{ '/runbook.html' | relative_url }}">Запуск і логи</a>
+      <a href="{{ '/security.html' | relative_url }}">Безпека</a>
+      <a href="https://github.com/0PePo0/HochuAvtomat">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>{{ content }}</main>
+  <footer><a href="{{ '/' | relative_url }}">Усі документи</a></footer>
+</body>
+</html>

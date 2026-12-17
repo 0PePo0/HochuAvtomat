@@ -99,7 +99,7 @@ curl -fsS http://127.0.0.1:8000/health
 docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/0pepo0/hochuavtomat:v0.1.1
 ```
 
-Запит до `/health` повернув `{"status":"ok","version":"0.1.1"}`. У [README](../README.md#запуск-з-релізу) для швидкого запуску залишили перевірену команду з тегом `v0.1.0`. Для запуску коду з `main` задаємо `APP_ENV=local` під час розробки.
+Запит до `/health` повернув `{"status":"ok","version":"0.1.1"}`. У [README](https://github.com/0PePo0/HochuAvtomat#запуск-з-релізу) для швидкого запуску залишили перевірену команду з тегом `v0.1.0`. Для запуску коду з `main` задаємо `APP_ENV=local` під час розробки.
 
 ## Що зробили б інакше
 
