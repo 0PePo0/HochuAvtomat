@@ -111,4 +111,5 @@ make lint
 
 - [Сайт документації](https://0pepo0.github.io/HochuAvtomat/) і [вихідні файли в docs/](docs/)
 - [Запуск, логи та відкат](docs/runbook.md)
+- [Метрики та цілі доступності й швидкості](docs/slo.md)
 - [Журнал змін](CHANGELOG.md) і [розбір відкату 0.1.1](docs/rollback.md)
