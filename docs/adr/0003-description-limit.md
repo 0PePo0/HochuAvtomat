@@ -2,7 +2,7 @@
 
 ## Статус
 
-Прийнято. Поведінку реалізовано у [PR #43](https://github.com/0PePo0/HochuAvtomat/pull/43). Запис оформлено 18 грудня 2026 року.
+Прийнято. Поведінку реалізовано у [PR #43](https://github.com/0PePo0/HochuAvtomat/pull/43). Запис оформлено 18 грудня 2026 року в [PR #47](https://github.com/0PePo0/HochuAvtomat/pull/47).
 
 ## Контекст
 
