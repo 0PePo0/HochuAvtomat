@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           check_version() {
-            curl -fsS --retry 8 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health > "$RUNNER_TEMP/health.json"
+            curl -fsS --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health > "$RUNNER_TEMP/health.json"
             cat "$RUNNER_TEMP/health.json"
             python -c 'import json,sys; assert json.load(open(sys.argv[1])) == {"status":"ok","version":sys.argv[2]}' "$RUNNER_TEMP/health.json" "$1"
           }
@@ -53,7 +53,7 @@ jobs:
           setsid make run > "$RUNNER_TEMP/startup.log" 2>&1 &
           server=$!
           trap 'kill -TERM -- -"$server" || true' EXIT
-          curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health > "$RUNNER_TEMP/status.json" 2>"$RUNNER_TEMP/curl.log" || { tail -30 "$RUNNER_TEMP/startup.log"; exit 1; }
+          curl -fsS --retry 60 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health > "$RUNNER_TEMP/status.json" 2>"$RUNNER_TEMP/curl.log" || { tail -30 "$RUNNER_TEMP/startup.log"; exit 1; }
           grep -F '{"status":"ok","version":"0.1.1"}' "$RUNNER_TEMP/status.json"
           curl -fsS http://127.0.0.1:8000/docs > /dev/null
           curl -fsS -H 'Content-Type: application/json' -d '{"title":"Продукти на вечерю","description":"360 грн на трьох","status":"done"}' http://127.0.0.1:8000/items
