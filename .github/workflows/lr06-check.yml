@@ -1,4 +1,4 @@
-name: Повна перевірка ЛР9 на main
+name: Повна перевірка ЛР10 на main
 on:
   push:
     branches: [chore/verify-release]
@@ -60,7 +60,7 @@ jobs:
           curl -fsS 'http://127.0.0.1:8000/items?status=done&sort=-created_at' | grep -F 'Продукти на вечерю'
           make test
           make lint
-      - name: Перевірити ЛР1–ЛР9 із запуском сервісу та образу
+      - name: Перевірити ЛР1–ЛР10 із запуском сервісу та образу
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/check.py --lr 9 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
+        run: python tools/check.py --lr 10 --slow --image --strict --summary "$GITHUB_STEP_SUMMARY"
