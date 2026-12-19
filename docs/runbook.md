@@ -67,3 +67,17 @@ docker stop expenses-011
 ```
 
 Очікуйте `expenses-011`. Далі [запустіть попередній образ за інструкцією відкату](rollback.md#що-зробили) і перевірте `/health`. Очікуйте `{"status":"ok","version":"0.1.0"}`.
+
+## Інцидент із відповідями 500 на GET /items
+
+Спочатку збережіть журнал і перевірте список витрат. Успішний `/health` не гарантує, що список доступний. На Linux вкажіть поточний файл журналу замість `service2.log`, якщо назва відрізняється.
+
+```bash
+curl -fsS http://127.0.0.1:8000/metrics
+grep '"status": 500' service2.log | tail -5
+for i in 1 2 3 4 5 6 7 8 9; do curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/items; done
+```
+
+Якщо `errors_total` зростає, звірте `request_id`, час і клас винятку з трасуванням. Для `ZeroDivisionError` в `archive.py` після 90 секунд відключіть виклик `window.observe` та його імпорт у `storage.py` через PR, як у [відновленні](https://github.com/0PePo0/HochuAvtomat/pull/55).
+
+Після перезапуску повторіть перевірку через 90 секунд. Очікуйте дев’ять відповідей 200 та незмінний `errors_total`. [Розбір інциденту](postmortems/2026-12-19-archive-window.md) містить час, причину та результати повторного навантаження.
