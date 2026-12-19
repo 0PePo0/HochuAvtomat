@@ -9,7 +9,6 @@
 from datetime import UTC, datetime
 from threading import Lock
 
-from app.archive import window
 from app.models import Item, ItemCreate, ItemUpdate
 
 
@@ -32,9 +31,7 @@ class ItemStorage:
 
     def list_all(self) -> list[Item]:
         with self._lock:
-            items = list(self._items.values())
-            window.observe(len(items))
-            return items
+            return list(self._items.values())
 
     def get(self, item_id: int) -> Item | None:
         with self._lock:
