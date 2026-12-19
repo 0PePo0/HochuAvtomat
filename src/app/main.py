@@ -50,13 +50,18 @@ def health() -> dict[str, str]:
 
 
 @app.get("/items", response_model=list[Item])
-def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> list[Item]:
+def list_items(
+    status: ItemStatus | None = None, sort: str = "created_at", q: str = ""
+) -> list[Item]:
     if sort not in ("created_at", "-created_at"):
         raise HTTPException(status_code=422, detail="Сортувати можна лише за created_at")
 
     items = storage.list_all()
     if status is not None:
         items = [item for item in items if item.status == status]
+    if q:
+        query = q.casefold()
+        items = [item for item in items if query in item.title.casefold()]
     return sorted(items, key=lambda item: item.created_at, reverse=sort == "-created_at")
 
 
